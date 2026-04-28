@@ -96,16 +96,14 @@ plt.title('Update vectors computed using \n '
 # Makes the vectors look nice and symmetrical
 prop = dict(arrowstyle="-|>,head_width=0.4,head_length=0.8",shrinkA=0, shrinkB=0)
 
-# This will hold the computed gradients at w_not, across all loss surfaces given each individual data x
-gradients = []
+# Compute the gradients at w_not for all data points X using vectorized operations
+# This is more efficient than a loop, especially for large datasets.
+gradients = dLossdW(X, w_not * X).tolist()
+
 # Go through the entire dataset X, and for each data point x do the following
-for x in X:
+for x, dedw in zip(X, gradients):
     # Compute model output
     y = w_not*x
-    # Compute the gradient of the error w.r.t the parameter w, given current value of the input data
-    dedw = dLossdW(x,y)
-    # Add the gradient to the list for future visualizations
-    gradients.append(dedw)
     # Compute the new value of the parameter w NOTE: We are not yet updating w_not!
     w_new = w_not - eta*dedw
     # Plot the loss surface for the current input data x, across possible values of the parameter w
